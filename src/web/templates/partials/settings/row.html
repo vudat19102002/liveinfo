@@ -1,0 +1,78 @@
+<tr id="setting-row-{{ item.key }}">
+  <!-- Label + description -->
+  <td class="px-4 py-3 align-top">
+    <p class="text-sm font-medium text-gray-900">{{ item.label }}</p>
+    {% if item.description %}
+    <p class="mt-0.5 text-xs text-gray-400 leading-snug">{{ item.description }}</p>
+    {% endif %}
+    <p class="mt-1 font-mono text-[10px] text-gray-300 select-all">{{ item.key }}</p>
+  </td>
+
+  <!-- Effective value -->
+  <td class="px-4 py-3 align-top">
+    <span class="font-mono text-sm text-gray-900">{{ item.value if item.value != "" else "—" }}</span>
+  </td>
+
+  <!-- Source badge + updated_at -->
+  <td class="px-4 py-3 align-top">
+    {% if item.source == "db" %}
+    <span class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">DB</span>
+    {% if item.updated_at %}
+    <div class="mt-1 text-[10px] text-gray-400">{{ item.updated_at.strftime("%Y-%m-%d %H:%M") if item.updated_at else "" }}</div>
+    {% endif %}
+    {% else %}
+    <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">ENV</span>
+    {% endif %}
+  </td>
+
+  <!-- Actions -->
+  <td class="px-4 py-3 align-top">
+    <div class="flex items-center gap-2">
+      <!-- Edit button: opens modal via JS -->
+      <button
+        type="button"
+        data-key="{{ item.key }}"
+        data-label="{{ item.label|e }}"
+        data-description="{{ item.description|default('')|e }}"
+        data-value="{{ item.value|e }}"
+        data-rowid="setting-row-{{ item.key }}"
+        onclick="openSettingsModal(
+          this.dataset.key,
+          this.dataset.label,
+          this.dataset.description,
+          this.dataset.value,
+          this.dataset.rowid
+        )"
+        class="rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition">
+        Sửa
+      </button>
+
+      <!-- Reset button (only if DB override) -->
+      {% if item.source == "db" %}
+      <button
+        type="button"
+        data-key="{{ item.key }}"
+        onclick="resetSetting(this.dataset.key, 'setting-row-' + this.dataset.key)"
+        class="rounded-md border border-red-100 bg-white px-2.5 py-1 text-xs font-medium text-red-500 shadow-sm hover:bg-red-50 transition"
+        title="Xóa override DB, quay về giá trị .env">
+        Reset
+      </button>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+
+<script>
+// Only define once
+if (typeof resetSetting === 'undefined') {
+  function resetSetting(key, rowId) {
+    if (!confirm('Xóa override DB cho "' + key + '" và dùng lại giá trị .env?')) return;
+    fetch('/settings/' + key + '/reset', {method: 'DELETE'})
+      .then(r => {
+        if (!r.ok) return r.json().then(d => { throw new Error(d.detail || 'Lỗi reset'); });
+        htmx.ajax('GET', '/ui/settings/partials/row/' + key, {target: '#' + rowId, swap: 'outerHTML'});
+      })
+      .catch(err => alert('Lỗi: ' + err.message));
+  }
+}
+</script>

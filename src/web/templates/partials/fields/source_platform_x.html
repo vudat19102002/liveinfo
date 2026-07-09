@@ -1,0 +1,31 @@
+<input type="hidden" name="source_kind" value="x_account" />
+<input type="hidden" name="collection_method" value="official_api_poll" />
+<div class="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900 lg:col-span-2">
+  <div class="font-semibold">Tài khoản X</div>
+  <p class="mt-1">Nguồn X dùng flow poll chính thức. Hệ thống sẽ lấy handle làm entry chính và lưu các tùy chọn thu thập trong ghi chú cấu hình.</p>
+</div>
+<label class="block text-sm text-gray-700">
+  <span class="mb-1 block font-medium">Handle X</span>
+  <input type="text" name="x_handle" value="{{ values.x_handle or values.entry_value or '' }}" placeholder="@ten_tai_khoan" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+</label>
+<label class="block text-sm text-gray-700">
+  <span class="mb-1 block font-medium">Chế độ thu thập</span>
+  <select name="x_collection_mode" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+    <option value="timeline" {% if (values.x_collection_mode or 'timeline') == 'timeline' %}selected{% endif %}>Timeline tài khoản</option>
+    <option value="search" {% if values.x_collection_mode == 'search' %}selected{% endif %}>Search theo từ khóa</option>
+  </select>
+</label>
+<label class="block text-sm text-gray-700">
+  <span class="mb-1 block font-medium">Lấy repost</span>
+  <select name="x_include_reposts" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+    <option value="false" {% if (values.x_include_reposts or 'false') == 'false' %}selected{% endif %}>Không</option>
+    <option value="true" {% if values.x_include_reposts == 'true' %}selected{% endif %}>Có</option>
+  </select>
+</label>
+<label class="block text-sm text-gray-700">
+  <span class="mb-1 block font-medium">Lấy replies</span>
+  <select name="x_include_replies" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+    <option value="false" {% if (values.x_include_replies or 'false') == 'false' %}selected{% endif %}>Không</option>
+    <option value="true" {% if values.x_include_replies == 'true' %}selected{% endif %}>Có</option>
+  </select>
+</label>

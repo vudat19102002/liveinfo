@@ -1,0 +1,60 @@
+{% set field = field if field is defined else none %}
+{% set schedule_slots = schedule_slots if schedule_slots is defined else (slots if slots is defined else []) %}
+<section
+  id="field-slots-section"
+  {% if oob_swap is defined and oob_swap %}hx-swap-oob="{{ oob_swap }}"{% endif %}
+  class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-base font-semibold text-gray-950">Mốc lịch</h2>
+      <p class="mt-1 text-sm text-gray-500">Các mốc giao hàng của field, đơn giản và dễ theo dõi.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">{{ schedule_slots|length }} mốc lịch</span>
+      {% if field %}
+      <button
+        type="button"
+        class="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        hx-get="/ui/partials/fields/{{ field.id }}/slot-form"
+        hx-target="#field-slot-form-region"
+        hx-swap="outerHTML"
+      >
+        + Thêm Mốc lịch
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border border-gray-200">
+    <table class="min-w-full divide-y divide-gray-200 text-sm">
+      <thead class="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <tr>
+          <th class="px-3 py-2">Mốc</th>
+          <th class="px-3 py-2">Deadline</th>
+          <th class="px-3 py-2">Đích</th>
+          <th class="px-3 py-2">Cửa sổ</th>
+          <th class="px-3 py-2">Mốc cắt</th>
+          <th class="px-3 py-2">Khoảng nhìn khử trùng lặp</th>
+          <th class="px-3 py-2">Trạng thái</th>
+          <th class="px-3 py-2">Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody id="field-slots-table-body" class="divide-y divide-gray-100 bg-white text-gray-700">
+        {% if schedule_slots %}
+          {% for slot in schedule_slots %}
+            {% include "partials/fields/slot_row.html" %}
+          {% endfor %}
+        {% else %}
+        <tr>
+          <td colspan="8" class="px-3 py-8 text-center text-sm text-gray-500">
+            Chưa có mốc lịch nào cho field này.
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "partials/fields/slot_form_empty.html" %}
+</section>

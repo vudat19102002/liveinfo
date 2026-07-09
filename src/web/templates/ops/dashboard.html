@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="space-y-2">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-gray-950">Bảng điều khiển Ops</h1>
+      <p class="mt-1 max-w-2xl text-sm text-gray-600">
+        Trạng thái hệ thống, lưu lượng pipeline, tình trạng queue và chi phí AI trong một màn hình control plane gọn.
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:block rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-500 shadow-sm">
+        Tự động làm mới qua HTMX
+      </div>
+      <a href="/ui/fields" class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50">
+        Quản lý Lĩnh vực
+      </a>
+      <a href="/ui/fields/new" class="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-gray-800">
+        + Tạo Lĩnh vực mới
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
+  <div
+    id="ops-health-block"
+    hx-get="/ui/partials/ops/all"
+    hx-trigger="load, every 30s"
+    hx-target="this"
+    hx-swap="outerHTML"
+    class="min-h-[160px] rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+  >
+    <div class="animate-pulse text-sm text-gray-500">Đang tải trạng thái hệ thống...</div>
+  </div>
+  <div
+    id="ops-top-metrics-block"
+    class="min-h-[160px] rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+  >
+    <div class="animate-pulse text-sm text-gray-500">Đang tải chỉ số tổng quan...</div>
+  </div>
+</section>
+
+<section
+  id="ops-queue-overview-block"
+  class="min-h-[240px] rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+>
+  <div class="animate-pulse text-sm text-gray-500">Đang tải tổng quan hàng đợi...</div>
+</section>
+
+<section
+  id="ops-cost-summary-block"
+  class="min-h-[220px] rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+>
+  <div class="animate-pulse text-sm text-gray-500">Đang tải tổng hợp chi phí...</div>
+</section>
+{% endblock %}

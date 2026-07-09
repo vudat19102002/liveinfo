@@ -1,0 +1,72 @@
+version: 1
+field:
+  name: Phong thủy – Tử vi
+  code: phong_th_y_t_vi
+  description: Nội dung về phong thủy, tử vi, vận mệnh, tuổi, cung mệnh và các thông
+    tin tham khảo liên quan.
+  collection_window_hours: 24
+  top_n_per_cycle: 5
+  minimum_priority_score: 70
+content_filters:
+- name: chi_giu_dung_chu_de
+  severity: hard_block
+  enabled: true
+  order: 1
+  instruction: Chỉ giữ nội dung liên quan trực tiếp đến phong thủy, tử vi, vận mệnh, tuổi, cung mệnh, ngày giờ tốt xấu, hướng nhà, cung hoàng đạo hoặc các nội dung tâm linh tham khảo cùng chủ đề.
+  examples_positive:
+  - Tử vi hôm nay cho 12 con giáp
+  - Cách bố trí phong thủy phòng ngủ cho người mệnh Kim
+  - Khung giờ đẹp để xuất hành đầu tuần
+  examples_negative:
+  - Hai học sinh khai gian tuổi để thi đánh giá năng lực
+  - Tuyển futsal Việt Nam thắng Myanmar 4-0
+  - NASA chuẩn bị sứ mệnh Artemis II
+- name: loai_bo_noi_dung_ngoai_linh_vuc
+  severity: hard_block
+  enabled: true
+  order: 2
+  instruction: Loại các nội dung ngoài lĩnh vực như thể thao, giáo dục, pháp luật, hình sự, tai nạn, công nghệ, khoa học, kinh doanh, tài chính, doanh nghiệp, bất động sản, du lịch, giải trí nếu không liên quan trực tiếp đến phong thủy hoặc tử vi.
+  examples_positive: []
+  examples_negative:
+  - Bộ trưởng Thể thao Iran yêu cầu FIFA chuyển địa điểm thi đấu
+  - Vinpearl đặt mục tiêu doanh thu 16.000 tỷ đồng
+  - Xe khách lao xuống vực làm nhiều người thương vong
+- name: off_topic_phai_hard_block
+  severity: hard_block
+  enabled: true
+  order: 3
+  instruction: Nếu bài viết không thuộc lĩnh vực phong thủy, tử vi hoặc chỉ trùng một vài từ mơ hồ như tuổi, mệnh, hướng trong ngữ cảnh khác thì phải trả về hard_block, không được pass để tóm tắt hay biên tập.
+  examples_positive: []
+  examples_negative:
+  - Gian lận tuổi trong hồ sơ thi cử
+  - Mệnh lệnh hành quân của lực lượng chức năng
+- name: canh_bao_me_tin_cuc_doan
+  severity: soft_warning
+  enabled: true
+  order: 4
+  instruction: Gắn cờ các nội dung mang tính mê tín cực đoan, khẳng định tuyệt đối, gây sợ hãi hoặc dụ dỗ người đọc tin vào kết quả chắc chắn.
+  examples_positive: []
+  examples_negative:
+  - Chỉ cần làm nghi lễ này chắc chắn đổi vận ngay lập tức
+priority_rules:
+- name: uu_tien_dung_chu_de
+  enabled: true
+  order: 1
+  instruction: Ưu tiên nội dung bám sát phong thủy, tử vi, vận mệnh, tuổi, cung mệnh, hướng nhà, giờ tốt xấu.
+- name: uu_tien_tinh_thoi_diem
+  enabled: true
+  order: 2
+  instruction: Ưu tiên nội dung gắn với ngày hôm nay, tuần này, tháng này hoặc các mốc thời điểm cụ thể người đọc có thể áp dụng ngay.
+editorial_rules:
+- name: plain_text_only
+  enabled: true
+  order: 1
+  instruction: Không dùng markdown.
+- name: van_phong_trung_tinh
+  enabled: true
+  order: 2
+  instruction: Viết ngắn gọn, dễ hiểu, trung tính, coi nội dung là thông tin tham khảo; không giật gân và không khẳng định tuyệt đối.
+- name: khong_bien_tap_bai_off_topic
+  enabled: true
+  order: 3
+  instruction: Nếu bài gốc không đúng lĩnh vực thì không được cố biên tập thành bản tin; trường hợp đó phải bị chặn từ bước lọc chứ không viết ra lời giải thích.

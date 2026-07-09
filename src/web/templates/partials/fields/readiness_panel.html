@@ -1,0 +1,137 @@
+{% set readiness = readiness if readiness is defined else none %}
+{% set panel_id = "field-readiness-panel" %}
+<aside
+  id="{{ panel_id }}"
+  {% if oob_swap is defined and oob_swap %}hx-swap-oob="{{ oob_swap }}"{% endif %}
+  class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+>
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h2 class="text-base font-semibold text-gray-950">Điều kiện Kích hoạt</h2>
+      <p class="mt-1 text-sm text-gray-500">Danh sách cần hoàn thiện trước khi bật Field.</p>
+    </div>
+    {% if readiness %}
+    <div class="flex items-center gap-3">
+    <span
+      class="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide
+      {% if readiness.ready_for_activation %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}"
+    >
+      {% if readiness.ready_for_activation %}Sẵn sàng (Ready){% else %}Chưa sẵn sàng{% endif %}
+    </span>
+      {% if readiness.ready_for_activation %}
+        {% if not field.is_active %}
+        <button hx-post="/ui/partials/fields/{{ field_id }}/activate" class="rounded-md bg-green-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-green-700 transition">
+          ▶ BẬT HOẠT ĐỘNG
+        </button>
+        {% else %}
+        <button hx-post="/ui/partials/fields/{{ field_id }}/pause" class="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-amber-600 transition">
+          ⏸ TẠM DỪNG
+        </button>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if readiness %}
+  <div class="mt-4 grid gap-3 sm:grid-cols-3">
+    <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+      <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tổng trạng thái</div>
+      <div class="mt-2 text-sm font-medium text-gray-950">{{ readiness.overall_status|replace('_', ' ')|title }}</div>
+    </div>
+    <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+      <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Điều kiện bắt buộc</div>
+      <div class="mt-2 text-2xl font-semibold tracking-tight text-gray-950">{{ readiness.blockers|length }}</div>
+    </div>
+    <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+      <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Cảnh báo</div>
+      <div class="mt-2 text-2xl font-semibold tracking-tight text-gray-950">{{ readiness.warnings|length }}</div>
+    </div>
+  </div>
+
+  <div class="mt-4 space-y-4">
+    <section class="rounded-lg border border-red-200 bg-red-50 p-4">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-sm font-semibold text-red-900">Điều kiện bắt buộc</h3>
+        <span class="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">{{ readiness.blockers|length }}</span>
+      </div>
+      {% if readiness.blockers %}
+      <ul class="mt-3 space-y-2">
+        {% for item in readiness.blockers %}
+        <li class="rounded-md bg-white px-3 py-2 text-sm leading-6 text-gray-800 shadow-sm">
+          <div class="font-medium text-red-900">{{ item.message }}</div>
+          <a href="#field-sources-section" class="mt-1 block text-red-700 underline hover:text-red-800">{{ item.action_hint }} &rarr;</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-2 text-sm leading-6 text-green-800">Không có vấn đề chặn nào.</p>
+      {% endif %}
+    </section>
+
+    <section class="rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-sm font-semibold text-amber-900">Lưu ý</h3>
+        <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">{{ readiness.warnings|length }}</span>
+      </div>
+      {% if readiness.warnings %}
+      <ul class="mt-3 space-y-2">
+        {% for item in readiness.warnings %}
+        <li class="rounded-md bg-white px-3 py-2 text-sm leading-6 text-gray-800 shadow-sm">
+          <div class="font-medium text-gray-950">{{ item.message }}</div>
+          <div class="mt-1 text-gray-600">{{ item.action_hint }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-2 text-sm leading-6 text-gray-600">Không có lưu ý đáng kể.</p>
+      {% endif %}
+    </section>
+
+    <section class="rounded-lg border border-sky-200 bg-sky-50 p-4">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-sm font-semibold text-sky-900">Khuyến nghị tối ưu</h3>
+        <span class="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-800">{{ readiness.suggestions|length }}</span>
+      </div>
+      {% if readiness.suggestions %}
+      <ul class="mt-3 space-y-2">
+        {% for item in readiness.suggestions %}
+        <li class="rounded-md bg-white px-3 py-2 text-sm leading-6 text-gray-800 shadow-sm">
+          <div class="font-medium text-gray-950">{{ item.message }}</div>
+          <div class="mt-1 text-gray-600">{{ item.action_hint }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-2 text-sm leading-6 text-gray-600">Không có gợi ý bổ sung.</p>
+      {% endif %}
+    </section>
+
+    <section class="rounded-lg border border-violet-200 bg-violet-50 p-4">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-sm font-semibold text-violet-900">Lỗi xử lý AI</h3>
+        <span class="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-medium text-violet-800">{{ processing_failures["count"] or 0 }}</span>
+      </div>
+      {% if processing_failures["count"] %}
+      <ul class="mt-3 space-y-2">
+        {% for item in processing_failures["recent"] %}
+        <li class="rounded-md bg-white px-3 py-2 text-sm leading-6 text-gray-800 shadow-sm">
+          <div class="font-medium text-violet-950">{{ item.stage_label }}</div>
+          <div class="mt-1 text-gray-700">{{ item.message }}</div>
+          {% if item.failed_at %}
+          <div class="mt-1 text-xs text-gray-500">Lỗi lúc: {{ item.failed_at }}</div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-2 text-sm leading-6 text-gray-600">Chưa ghi nhận lỗi xử lý AI gần đây.</p>
+      {% endif %}
+    </section>
+  </div>
+  {% else %}
+  <div class="mt-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-sm text-gray-500">
+    Chưa có dữ liệu sẵn sàng.
+  </div>
+  {% endif %}
+</aside>

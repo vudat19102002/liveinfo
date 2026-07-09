@@ -1,0 +1,28 @@
+<div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <th class="px-4 py-2 text-left w-44">Thời gian</th>
+        <th class="px-4 py-2 text-left w-48">Key</th>
+        <th class="px-4 py-2 text-left">Giá trị cũ</th>
+        <th class="px-4 py-2 text-left">Giá trị mới</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for entry in audit_log %}
+      <tr class="hover:bg-gray-50">
+        <td class="px-4 py-2 text-xs text-gray-500 whitespace-nowrap">
+          {{ entry.changed_at.strftime("%Y-%m-%d %H:%M") if entry.changed_at else "—" }}
+        </td>
+        <td class="px-4 py-2 font-mono text-xs text-gray-700">{{ entry.key }}</td>
+        <td class="px-4 py-2 font-mono text-xs text-gray-400">{{ entry.old_value if entry.old_value is not none else "—" }}</td>
+        <td class="px-4 py-2 font-mono text-xs text-gray-900">{{ entry.new_value }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4" class="px-4 py-6 text-center text-sm text-gray-400">Chưa có thay đổi nào được ghi lại.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

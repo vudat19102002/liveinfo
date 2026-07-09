@@ -1,0 +1,47 @@
+<UpdatePlugContent>
+  <CelltickParserVersion>{{ parser_version }}</CelltickParserVersion>
+  <GeneratedAt>{{ generated_at.isoformat() }}</GeneratedAt>
+  <Package>
+    <PackageId>{{ package.id }}</PackageId>
+    <PackageName>{{ package.name }}</PackageName>
+  </Package>
+  {% for article in articles %}
+  <Article>
+    <Index>{{ article.index }}</Index>
+    <ArticleId>{{ article.article_id }}</ArticleId>
+    <PackageId>{{ article.package_id }}</PackageId>
+    <Title>{{ article.title }}</Title>
+    <Summary>{{ article.summary }}</Summary>
+    <Content>{{ article.content }}</Content>
+    <LengthChars>{{ article.length_chars if article.length_chars is not none else '' }}</LengthChars>
+    <BeforeTheClickMessage>
+      <Index>{{ article.index }}</Index>
+      <Content>{{ article.before_click_message }}</Content>
+      <Menu>
+        <MenuItem>
+          <ItemText>{{ article.menu_text }}</ItemText>
+          <ItemAction ActionType="wap">
+            <AdditionalServiceType>
+              <ServiceKey>{{ article.service_key }}</ServiceKey>
+            </AdditionalServiceType>
+          </ItemAction>
+        </MenuItem>
+      </Menu>
+    </BeforeTheClickMessage>
+    <RegularBTCMessage>
+      <Index>{{ article.index }}</Index>
+      <Content>{{ article.content }}</Content>
+      <Menu>
+        <MenuItem>
+          <ItemText>{{ article.menu_text }}</ItemText>
+          <ItemAction ActionType="wap">
+            <AdditionalServiceType>
+              <ServiceKey>{{ article.service_key }}</ServiceKey>
+            </AdditionalServiceType>
+          </ItemAction>
+        </MenuItem>
+      </Menu>
+    </RegularBTCMessage>
+  </Article>
+  {% endfor %}
+</UpdatePlugContent>

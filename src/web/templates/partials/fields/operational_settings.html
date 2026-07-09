@@ -1,0 +1,81 @@
+{% set values = values if values is defined else {} %}
+{% set errors = errors if errors is defined else [] %}
+<div
+  id="field-operational-settings"
+  class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+  {% if oob_swap %}hx-swap-oob="{{ oob_swap }}"{% endif %}
+>
+  <div class="mb-4">
+    <h2 class="text-base font-semibold text-gray-950">Thiết lập vận hành</h2>
+    <p class="mt-1 text-sm text-gray-500">Điều chỉnh các thông số thu thập, ngưỡng ưu tiên và đích output ngay trong workspace này.</p>
+  </div>
+
+  {% if errors %}
+  <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+    <ul class="space-y-1">
+      {% for error in errors %}
+      <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form class="space-y-5" hx-post="/ui/partials/fields/{{ field.id }}/settings" hx-target="#field-operational-settings" hx-swap="outerHTML">
+    <div class="grid gap-3 sm:grid-cols-2">
+      <label class="block text-sm text-gray-700 sm:col-span-2">
+        <span class="mb-1 block font-medium">Mô tả</span>
+        <textarea name="description" rows="3" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">{{ values.description if values.description is defined else field.description }}</textarea>
+      </label>
+      <label class="block text-sm text-gray-700 sm:col-span-2">
+        <span class="mb-1 block font-medium">Từ khóa</span>
+        <input type="text" name="keywords" value="{{ values.keywords if values.keywords is defined else (field.keywords or '') }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+      </label>
+      <label class="block text-sm text-gray-700">
+        <span class="mb-1 block font-medium">Số lượng bài thu thập mỗi chu kỳ</span>
+        <input type="number" min="1" name="top_n_per_cycle" value="{{ values.top_n_per_cycle if values.top_n_per_cycle is defined else field.top_n_per_cycle }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+      </label>
+      <label class="block text-sm text-gray-700">
+        <span class="mb-1 block font-medium">Điểm ưu tiên tối thiểu</span>
+        <input type="number" min="0" max="100" name="minimum_priority_score" value="{{ values.minimum_priority_score if values.minimum_priority_score is defined else field.minimum_priority_score }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+      </label>
+      <label class="block text-sm text-gray-700">
+        <span class="mb-1 block font-medium">Cửa sổ thu thập (giờ)</span>
+        <input type="number" min="1" name="collection_window_hours" value="{{ values.collection_window_hours if values.collection_window_hours is defined else field.collection_window_hours }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+      </label>
+      <label class="block text-sm text-gray-700">
+        <span class="mb-1 block font-medium">Thư mục đầu ra</span>
+        <input type="text" name="output_folder" value="{{ values.output_folder if values.output_folder is defined else (field.output_folder or '') }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+      </label>
+    </div>
+
+    <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
+      <div class="mb-3">
+        <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-600">Cấu hình API hệ thống</h3>
+        <p class="mt-1 text-sm text-gray-500">Thiết lập đầu ra hệ thống, lịch chạy nền và kênh Telegram thử nghiệm cho field.</p>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="block text-sm text-gray-700">
+          <span class="mb-1 block font-medium">Collect schedule</span>
+          <input type="text" name="collect_schedule" value="{{ values.collect_schedule if values.collect_schedule is defined else (field.collect_schedule or '') }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" placeholder="vd. */30 * * * *" />
+        </label>
+        <label class="block text-sm text-gray-700">
+          <span class="mb-1 block font-medium">Process schedule</span>
+          <input type="text" name="process_schedule" value="{{ values.process_schedule if values.process_schedule is defined else (field.process_schedule or '') }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" placeholder="vd. 0 * * * *" />
+        </label>
+        <label class="block text-sm text-gray-700">
+          <span class="mb-1 block font-medium">Publish schedule</span>
+          <input type="text" name="publish_schedule" value="{{ values.publish_schedule if values.publish_schedule is defined else (field.publish_schedule or '') }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" placeholder="vd. 15 * * * *" />
+        </label>
+        <label class="block text-sm text-gray-700">
+          <span class="mb-1 block font-medium">Telegram group test</span>
+          <input type="text" name="test_group_chat_id" value="{{ values.test_group_chat_id if values.test_group_chat_id is defined else (field.test_group_chat_id or '') }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" placeholder="vd. -1001234567890" />
+        </label>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 pt-1">
+      <button class="rounded-md border border-gray-900 bg-gray-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-black">Lưu cấu hình</button>
+      <span class="text-xs text-gray-500">Các thay đổi sẽ cập nhật ngay readiness và cấu hình output của field.</span>
+    </div>
+  </form>
+</div>

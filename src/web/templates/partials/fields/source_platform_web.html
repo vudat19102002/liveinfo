@@ -1,0 +1,12 @@
+<label class="block text-sm text-gray-700">
+  <span class="mb-1 block font-medium">Loại nguồn</span>
+  <input type="text" name="source_kind" value="{{ values.source_kind or 'rss' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+</label>
+<label class="block text-sm text-gray-700">
+  <span class="mb-1 block font-medium">Phương thức thu thập</span>
+  <input type="text" name="collection_method" value="{{ values.collection_method or 'rss_then_crawl' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+</label>
+<label class="block text-sm text-gray-700 lg:col-span-2">
+  <span class="mb-1 block font-medium">Giá trị đầu vào</span>
+  <input type="text" name="entry_value" value="{{ values.entry_value or '' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+</label>

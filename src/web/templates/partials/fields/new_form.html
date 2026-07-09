@@ -1,0 +1,55 @@
+<section id="field-create-form-region" class="max-w-3xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+  {% if errors %}
+  <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    {% for error in errors %}
+    <div>{{ error }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form
+    class="space-y-5"
+    hx-post="/ui/fields/new"
+    hx-target="#field-create-form-region"
+    hx-swap="outerHTML"
+    novalidate
+  >
+    <div>
+      <label for="field-name" class="block text-sm font-semibold text-gray-900">Tên Lĩnh vực</label>
+      <input
+        id="field-name"
+        name="name"
+        type="text"
+        value="{{ values.name if values is defined and values.name is defined else '' }}"
+        class="mt-2 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 shadow-sm outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-200"
+        placeholder="Ví dụ: Phong thủy - Tử vi"
+      />
+    </div>
+
+    <div>
+      <label for="field-description" class="block text-sm font-semibold text-gray-900">Mô tả chi tiết</label>
+      <textarea
+        id="field-description"
+        name="description"
+        rows="5"
+        class="mt-2 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 shadow-sm outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-200"
+        placeholder="Mô tả ngắn về phạm vi nội dung, mục tiêu vận hành (tối đa 500 ký tự)"
+      >{{ values.description if values is defined and values.description is defined else '' }}</textarea>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <button
+        type="submit"
+        class="inline-flex items-center justify-center rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-gray-800"
+      >
+        Lưu / Tạo mới
+      </button>
+      <a
+        href="/ui/ops"
+        class="inline-flex items-center justify-center rounded-xl border border-gray-300 px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+      >
+        Hủy
+      </a>
+    </div>
+  </form>
+</section>

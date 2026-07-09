@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="space-y-2">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="max-w-3xl">
+      <h1 class="text-2xl font-semibold tracking-tight text-gray-950">Danh mục Field</h1>
+      <p class="mt-1 text-sm leading-6 text-gray-600">
+        Chọn một Field để đi vào Thiết lập, Policy hoặc điều hướng nhanh sang không gian xuất bản mà không cần nhớ `field_id`.
+      </p>
+    </div>
+    <a
+      href="/ui/fields/new"
+      class="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-gray-800"
+    >
+      + Tạo Lĩnh vực mới
+    </a>
+  </div>
+</section>
+
+<section class="grid gap-4 md:grid-cols-4">
+  <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tổng số Field</div>
+    <div class="mt-2 text-3xl font-semibold tracking-tight text-gray-950">{{ summary.total }}</div>
+  </div>
+  <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Đang hoạt động</div>
+    <div class="mt-2 text-3xl font-semibold tracking-tight text-green-700">{{ summary.active }}</div>
+  </div>
+  <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tạm dừng</div>
+    <div class="mt-2 text-3xl font-semibold tracking-tight text-amber-700">{{ summary.paused }}</div>
+  </div>
+  <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Chưa kích hoạt</div>
+    <div class="mt-2 text-3xl font-semibold tracking-tight text-gray-700">{{ summary.inactive }}</div>
+  </div>
+</section>
+
+<section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+  <div class="mb-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <h2 class="text-base font-semibold text-gray-950">Tất cả Field</h2>
+      <p class="mt-1 text-sm text-gray-500">Điểm bắt đầu trung tâm để quản lý từng Field trong control plane.</p>
+    </div>
+    <form class="grid w-full gap-3 lg:max-w-4xl lg:grid-cols-[minmax(0,1.6fr)_220px_220px]">
+      <label class="block">
+        <span class="sr-only">Tìm kiếm Field</span>
+        <div class="relative">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 3.447 9.787l3.633 3.633a.75.75 0 1 0 1.06-1.06l-3.632-3.633A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0a4 4 0 0 1-8 0Z" clip-rule="evenodd" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            name="q"
+            value="{{ q }}"
+            placeholder="Tìm theo tên Field..."
+            hx-get="/ui/fields"
+            hx-trigger="keyup changed delay:500ms, search"
+            hx-include="[name='readiness'], [name='lifecycle']"
+            hx-target="#fields-table-region"
+            hx-push-url="true"
+            class="block w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-3 text-sm text-gray-900 shadow-sm outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+          />
+        </div>
+      </label>
+      <label class="block text-sm text-gray-700">
+        <span class="mb-1 block font-medium">Trạng thái sẵn sàng</span>
+        <select
+          name="readiness"
+          hx-get="/ui/fields"
+          hx-trigger="change"
+          hx-include="[name='q'], [name='lifecycle']"
+          hx-target="#fields-table-region"
+          hx-push-url="true"
+          class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+        >
+          <option value="all" {% if readiness == 'all' %}selected{% endif %}>Tất cả readiness</option>
+          <option value="ready" {% if readiness == 'ready' %}selected{% endif %}>Sẵn sàng</option>
+          <option value="not_ready" {% if readiness == 'not_ready' %}selected{% endif %}>Chưa sẵn sàng</option>
+        </select>
+      </label>
+      <label class="block text-sm text-gray-700">
+        <span class="mb-1 block font-medium">Trạng thái vận hành</span>
+        <select
+          name="lifecycle"
+          hx-get="/ui/fields"
+          hx-trigger="change"
+          hx-include="[name='q'], [name='readiness']"
+          hx-target="#fields-table-region"
+          hx-push-url="true"
+          class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+        >
+          <option value="all" {% if lifecycle == 'all' %}selected{% endif %}>Tất cả trạng thái</option>
+          <option value="active" {% if lifecycle == 'active' %}selected{% endif %}>Đang hoạt động</option>
+          <option value="paused" {% if lifecycle == 'paused' %}selected{% endif %}>Tạm dừng</option>
+          <option value="inactive" {% if lifecycle == 'inactive' %}selected{% endif %}>Chưa kích hoạt</option>
+        </select>
+      </label>
+    </form>
+  </div>
+
+  {% include "partials/fields/table.html" %}
+</section>
+{% endblock %}

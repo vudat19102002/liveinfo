@@ -1,0 +1,14 @@
+<article id="{% if mode == 'edit' %}priority-rule-{{ rule_id }}{% else %}policy-priority-rule-form-region{% endif %}" class="mt-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4">
+  <div class="flex items-center justify-between gap-3">
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-600">{% if mode == 'edit' %}Sửa Priority Rule{% else %}Thêm Priority Rule{% endif %}</h3>
+    <button class="text-sm font-medium text-gray-500 hover:text-gray-800" hx-get="{{ cancel_url }}" hx-target="#{{ 'priority-rule-' ~ rule_id if mode == 'edit' else 'policy-priority-rule-form-region' }}" hx-swap="outerHTML">Hủy</button>
+  </div>
+  {% if errors %}<div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><ul class="space-y-1">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+  <form class="mt-4 grid gap-3 lg:grid-cols-2" {% if mode == 'edit' %}hx-patch="{{ action_url }}" hx-target="#priority-rule-{{ rule_id }}"{% else %}hx-post="{{ action_url }}" hx-target="#policy-priority-rule-form-region"{% endif %} hx-swap="outerHTML">
+    <label class="block text-sm text-gray-700"><span class="mb-1 block font-medium">Tên</span><input type="text" name="name" value="{{ values.name or '' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required /></label>
+    <label class="block text-sm text-gray-700"><span class="mb-1 block font-medium">Bật</span><select name="enabled" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"><option value="true" {% if (values.enabled or 'true') == 'true' %}selected{% endif %}>Có</option><option value="false" {% if values.enabled == 'false' %}selected{% endif %}>Không</option></select></label>
+    <label class="block text-sm text-gray-700"><span class="mb-1 block font-medium">Thứ tự</span><input type="number" name="order" value="{{ values.order or 1 }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required /></label>
+    <label class="block text-sm text-gray-700 lg:col-span-2"><span class="mb-1 block font-medium">Chỉ dẫn</span><textarea name="instruction" rows="4" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required>{{ values.instruction or '' }}</textarea></label>
+    <div class="lg:col-span-2 flex items-center gap-3 pt-1"><button class="rounded-md border border-gray-900 bg-gray-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-black">Lưu</button><button type="button" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100" hx-get="{{ cancel_url }}" hx-target="#{{ 'priority-rule-' ~ rule_id if mode == 'edit' else 'policy-priority-rule-form-region' }}" hx-swap="outerHTML">Hủy</button></div>
+  </form>
+</article>

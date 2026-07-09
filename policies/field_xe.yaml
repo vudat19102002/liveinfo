@@ -1,0 +1,246 @@
+version: 1
+field:
+  name: Xe
+  code: xe
+  description: >
+    Tin tức về ô tô, xe máy, xe điện, xe tải hạng nhẹ và phương tiện cá nhân tại thị trường Việt Nam —
+    bao gồm ra mắt mẫu mới, đánh giá lái thử, giá niêm yết, chính sách thuế/phí trước bạ,
+    quy định lưu thông, an toàn giao thông đường bộ, bảo dưỡng xe và công nghệ trên xe.
+  collection_window_hours: 24
+  top_n_per_cycle: 5
+  minimum_priority_score: 65
+
+content_filters:
+
+  - name: bat_buoc_chu_de_phuong_tien_giao_thong
+    severity: hard_block
+    enabled: true
+    order: 1
+    instruction: >
+      Chủ đề chính của bài phải là phương tiện giao thông cơ giới đường bộ hoặc các chủ đề
+      trực tiếp liên quan. Các chủ đề được chấp nhận: ô tô con, xe máy, xe điện, xe tải hạng nhẹ,
+      xe thương mại, xe buýt điện, phụ tùng và phụ kiện xe, bảo dưỡng và sửa chữa xe,
+      thị trường mua bán xe tại Việt Nam, giá xe mới và xe cũ, chính sách thuế nhập khẩu xe,
+      phí trước bạ, đăng ký xe, quy định tốc độ và lưu thông đường bộ, hệ thống biển số,
+      cơ sở hạ tầng giao thông ảnh hưởng trực tiếp đến người dùng xe cá nhân,
+      công nghệ tích hợp trên xe (hệ thống ADAS, pin điện, infotainment, lái tự động),
+      và an toàn giao thông đường bộ có khuyến nghị thực tế cho người lái xe.
+      Ví dụ PASS: "Toyota Camry 2025 ra mắt tại Việt Nam, giá từ 1,4 tỷ đồng",
+      "VinFast VF 8 nâng cấp pin lên 90 kWh, phạm vi tăng lên 420 km",
+      "Phí trước bạ ô tô giảm 50% từ tháng 5/2026", "Hướng dẫn thay nhớt xe máy đúng chu kỳ".
+      Nếu chủ đề chính KHÔNG phải về phương tiện giao thông — dù bài có đề cập từ "xe" — phải trả về hard_block.
+    examples_positive:
+      - Toyota Camry 2025 ra mắt tại Việt Nam với giá từ 1,4 tỷ đồng
+      - Honda Wave Alpha 2026 tăng giá thêm 2 triệu so với phiên bản cũ
+      - VinFast VF 8 nâng cấp pin, phạm vi tăng lên 420 km
+      - Hướng dẫn kiểm tra dầu động cơ xe máy đúng chu kỳ
+      - Phí trước bạ ô tô giảm 50% từ tháng 5/2026
+    examples_negative:
+      - Thủ tướng điều xe công vụ cho đoàn đại biểu Quốc hội
+      - Tai nạn đường sắt làm 3 người chết ở Bình Định
+      - Vinamilk tăng trưởng doanh thu quý 1 nhờ xuất khẩu
+
+  - name: loai_off_topic_co_tu_xe_ngu_canh_khac
+    severity: hard_block
+    enabled: true
+    order: 2
+    instruction: >
+      Loại bài nếu từ "xe" hoặc "phương tiện" xuất hiện nhưng là chi tiết phụ, không phải trọng tâm tin.
+      Các trường hợp phải hard_block: bài thể thao đề cập cầu thủ bị tai nạn xe nhưng tập trung vào
+      kết quả thi đấu; bài kinh doanh về doanh nghiệp logistics mua đội xe nhưng tập trung vào tài chính;
+      bài xã hội về người dân đi xe khách về quê nhưng tập trung vào câu chuyện gia đình;
+      bài chính trị về lãnh đạo di chuyển bằng xe công vụ; bài giáo dục về học sinh trường xe đạp.
+      Nguyên tắc: hỏi "Nếu bỏ chi tiết về xe ra, bài vẫn hoàn chỉnh không?" — nếu có thì hard_block.
+    examples_positive: []
+    examples_negative:
+      - Cầu thủ bóng đá bị tai nạn xe trên đường tập luyện — bài tập trung vào tình trạng chấn thương
+      - Tập đoàn logistics mua 200 xe tải để mở rộng đội vận chuyển — bài về chiến lược kinh doanh
+      - Hàng nghìn người đổ về quê bằng xe khách dịp lễ 30/4 — bài về tắc đường dịp lễ
+
+  - name: loai_quang_cao_pr_thuan_tuy
+    severity: hard_block
+    enabled: true
+    order: 3
+    instruction: >
+      Loại bài là thông cáo báo chí hoặc quảng cáo thương mại thuần túy không có giá trị tin tức độc lập.
+      Dấu hiệu nhận biết bài PR thuần túy: không trích dẫn nguồn độc lập, chỉ đăng thông tin do nhà sản xuất
+      hoặc đại lý cung cấp, ngôn ngữ mang tính quảng bá một chiều (dùng nhiều tính từ như "đột phá",
+      "vượt trội", "đẳng cấp"), nội dung chỉ là thông báo khuyến mãi hoặc ưu đãi không kèm thông tin
+      kỹ thuật thực chất. Giữ lại nếu bài có: giá niêm yết chính thức kèm thông số kỹ thuật cụ thể,
+      nhận xét từ chuyên gia hoặc người dùng thực tế độc lập, phân tích tác động đến thị trường,
+      hoặc so sánh với đối thủ cạnh tranh có luận cứ. Ví dụ HARD_BLOCK: "Mua Honda SH tháng 5 được
+      tặng mũ bảo hiểm và bảo hiểm 1 năm — liên hệ đại lý ngay", "Đại lý Toyota Cần Thơ khai trương
+      chi nhánh mới, tặng voucher dịch vụ 5 triệu". Ví dụ PASS: "Mazda CX-5 2025 ra mắt: đánh giá
+      thực tế từ nhà báo chuyên mục xe sau 300 km lái thử".
+    examples_positive:
+      - Mazda CX-5 2025 — đánh giá thực tế sau 300 km lái thử, so sánh với Honda CR-V
+      - Giá xe máy điện tháng 4/2026 giảm mạnh, nhiều mẫu dưới 20 triệu
+    examples_negative:
+      - Mua Honda trong tháng 5 được tặng ngay mũ bảo hiểm và bảo hiểm 1 năm
+      - Đại lý Toyota Cần Thơ khai trương, tặng voucher dịch vụ 5 triệu
+
+  - name: loai_tin_nuoc_ngoai_khong_lien_quan_vn
+    severity: hard_block
+    enabled: true
+    order: 4
+    instruction: >
+      Loại bài về xe ở thị trường nước ngoài nếu không có yếu tố liên quan đến Việt Nam.
+      Phải hard_block nếu: bài đề cập mẫu xe chưa và không có kế hoạch bán tại Việt Nam,
+      bài về quy định giao thông ở nước khác không ảnh hưởng người dùng xe Việt,
+      bài về triển lãm xe quốc tế đơn thuần mà không phân tích tác động thị trường nội địa.
+      Giữ lại nếu: mẫu xe nước ngoài được xác nhận sắp ra mắt tại Việt Nam, xu hướng toàn
+      cầu (ví dụ: chính sách xe điện của EU) ảnh hưởng rõ ràng đến thị trường VN,
+      hoặc bài so sánh mẫu xe nước ngoài với mẫu đang bán tại VN.
+    examples_positive:
+      - Toyota bZ4X sắp ra mắt Việt Nam trong quý 3/2026, giá dự kiến dưới 1 tỷ
+    examples_negative:
+      - Tesla Model Y cập nhật thiết kế tại thị trường Mỹ — không đề cập kế hoạch VN
+      - Quy định khí thải Euro 7 tại châu Âu từ 2026 — bài không liên hệ thị trường VN
+
+  - name: canh_bao_tai_nan_thieu_thong_tin_huu_ich
+    severity: soft_warning
+    enabled: true
+    order: 5
+    instruction: >
+      Gắn cờ soft_warning cho bài về tai nạn giao thông nếu nội dung chỉ mô tả hiện trường
+      và số thương vong mà không cung cấp thông tin có giá trị thực tế: nguyên nhân tai nạn
+      có thể phòng tránh, phân tích lỗi kỹ thuật/hành vi lái xe, khuyến nghị an toàn cụ thể,
+      hoặc thay đổi chính sách giao thông xuất phát từ vụ tai nạn. Giữ nguyên pass nếu bài
+      kết hợp tin tai nạn với phân tích nguyên nhân hoặc cảnh báo an toàn có giá trị tham khảo.
+    examples_positive:
+      - "Phân tích tai nạn cao tốc: tại sao vượt làn khẩn cấp gây nguy hiểm chết người"
+    examples_negative:
+      - Xe tải lật đè chết 2 người trên quốc lộ 1 — bài chỉ mô tả hiện trường, không phân tích thêm
+
+priority_rules:
+
+  - name: uu_tien_ra_mat_xe_moi_tai_viet_nam
+    enabled: true
+    order: 1
+    instruction: >
+      Cho điểm cao nhất (90–100) khi bài công bố mẫu xe hoàn toàn mới hoặc thế hệ mới
+      chính thức ra mắt tại thị trường Việt Nam, kèm giá niêm yết chính thức và thông số
+      kỹ thuật cụ thể. Cộng điểm nếu mẫu xe thuộc phân khúc bán chạy tại VN (xe máy phổ thông,
+      SUV tầm trung, xe điện) hoặc từ thương hiệu có lượng người dùng lớn tại VN
+      (Honda, Toyota, Yamaha, VinFast, Mitsubishi, Hyundai, Kia, Mazda).
+
+  - name: uu_tien_danh_gia_lai_thu_thuc_te
+    enabled: true
+    order: 2
+    instruction: >
+      Cho điểm cao (80–90) cho bài đánh giá lái thử thực tế, review xe sau thời gian sử dụng
+      thực tế, hoặc so sánh trực tiếp 2–3 mẫu xe cùng phân khúc. Điểm cao hơn nếu bài
+      có số liệu đo lường thực tế (mức tiêu thụ nhiên liệu thực tế L/100km, thời gian tăng tốc
+      0–100km/h, phạm vi thực tế với xe điện), ý kiến từ nhiều người dùng thực tế, hoặc
+      kết luận rõ ràng về nên/không nên mua trong ngữ cảnh thị trường VN.
+
+  - name: uu_tien_chinh_sach_gia_thue_quy_dinh
+    enabled: true
+    order: 3
+    instruction: >
+      Cho điểm cao (75–85) cho tin cập nhật bảng giá xe mới nhất, thay đổi thuế nhập khẩu
+      xe nguyên chiếc (CBU) hoặc linh kiện (CKD), điều chỉnh lệ phí trước bạ, phí đăng ký
+      biển số, quy định kiểm định định kỳ, chính sách hỗ trợ vay mua xe điện từ nhà nước,
+      hoặc quy định mới về lưu thông (tốc độ, làn đường, phương tiện được phép lưu thông
+      một số tuyến đường). Điểm thêm nếu có hiệu lực ngay hoặc trong vòng 3 tháng tới.
+
+  - name: uu_tien_cong_nghe_va_xu_huong_thi_truong
+    enabled: true
+    order: 4
+    instruction: >
+      Cho điểm trung bình cao (65–75) cho bài về xu hướng thị trường xe VN có dữ liệu
+      (doanh số tháng/quý, thị phần hãng xe, tăng trưởng xe điện), công nghệ tích hợp
+      trên xe mới có ứng dụng thực tế (hệ thống trợ lái ADAS, pin thể rắn, sạc nhanh DC,
+      kết nối điện thoại CarPlay/Android Auto), hoặc hạ tầng hỗ trợ xe điện (trạm sạc,
+      mạng lưới dịch vụ). Điểm thêm nếu nội dung ứng dụng trực tiếp được cho người mua xe VN.
+
+  - name: uu_tien_bao_duong_su_dung_thuc_te
+    enabled: true
+    order: 5
+    instruction: >
+      Cho điểm trung bình (55–65) cho bài hướng dẫn bảo dưỡng, sửa chữa, nâng cấp xe
+      có tính thực hành cao: thay nhớt, kiểm tra lốp, bảo dưỡng phanh, xử lý sự cố kỹ thuật
+      thường gặp. Ưu tiên hơn nếu áp dụng được cho xe phổ thông tại VN và không yêu cầu
+      công cụ chuyên nghiệp. Không ưu tiên bài hướng dẫn kiểu quảng cáo dịch vụ bảo hành.
+
+  - name: ha_diem_tin_xe_nuoc_ngoai_thuan_tuy
+    enabled: true
+    order: 6
+    instruction: >
+      Trừ điểm mạnh (giảm 20–30 điểm) cho bài về mẫu xe hoặc quy định giao thông ở thị trường
+      nước ngoài mà không liên hệ rõ ràng đến người dùng xe tại Việt Nam. Giữ nguyên điểm
+      nếu bài phân tích xu hướng toàn cầu (ví dụ: lệnh cấm xe xăng EU 2035) có diễn giải
+      cụ thể về tác động dự kiến đến thị trường VN hay người tiêu dùng VN.
+
+editorial_rules:
+
+  - name: dinh_dang_plain_text_lien_mach
+    enabled: true
+    order: 1
+    instruction: >
+      Viết toàn bộ bản tin thành đoạn văn liền mạch. Không dùng markdown (không dấu **, không #,
+      không - bullet, không [link], không `code`). Không dùng tiêu đề con, không đánh số thứ tự
+      trong nội dung. Không xuống dòng tạo khoảng trắng giữa các ý. Nếu cần liệt kê nhiều
+      thông số, viết thành câu liệt kê tự nhiên trong đoạn văn, ví dụ: "… với công suất 150 mã lực,
+      mô-men xoắn 250 Nm, và mức tiêu thụ nhiên liệu 6,5 lít/100km".
+
+  - name: phong_cach_thong_tan_trung_tinh
+    enabled: true
+    order: 2
+    instruction: >
+      Viết theo phong cách thông tấn báo chí: câu ngắn, chủ động, thông tin đặt trước bình luận.
+      Câu đầu tiên phải chứa thông tin chính (what + when + who nếu có). Tránh hoàn toàn ngôn ngữ
+      quảng cáo và tính từ cảm xúc: không dùng "tuyệt vời", "đỉnh cao", "bom tấn", "đột phá",
+      "vượt trội", "đẳng cấp", "thần tốc". Nếu bài gốc dùng các từ này, thay bằng mô tả cụ thể:
+      thay "hiệu suất đột phá" → "công suất tăng 30% so với thế hệ trước", thay "thiết kế đỉnh cao"
+      → "thiết kế được làm mới hoàn toàn với lưới tản nhiệt dạng lưới hình thang và đèn LED dải".
+
+  - name: bao_toan_thong_so_ky_thuat
+    enabled: true
+    order: 3
+    instruction: >
+      Giữ nguyên chính xác tất cả thông số kỹ thuật và số liệu trong bài gốc. Không làm tròn,
+      không ước lượng, không diễn giải lại con số: công suất (mã lực/kW), mô-men xoắn (Nm),
+      dung tích động cơ (cc hoặc lít), phạm vi di chuyển xe điện (km), thời gian sạc (phút/giờ),
+      giá niêm yết (đồng/USD/EUR), thời gian tăng tốc 0–100km/h (giây), mức tiêu thụ nhiên liệu
+      (lít/100km hoặc kWh/100km). Nếu bài gốc có đơn vị không nhất quán, giữ nguyên đơn vị gốc
+      và không tự quy đổi trừ khi bài gốc đã quy đổi.
+
+  - name: do_dai_120_den_200_tu
+    enabled: true
+    order: 4
+    instruction: >
+      Bản tin biên tập nên đạt 120–200 từ. Ưu tiên đủ 3 yếu tố: (1) thông tin chính
+      (mẫu xe/chính sách/sự kiện gì, khi nào, ai liên quan), (2) chi tiết hỗ trợ quan trọng nhất
+      (giá, thông số kỹ thuật chính, so sánh nếu có), (3) ngữ cảnh ngắn (tầm quan trọng hoặc
+      bối cảnh thị trường trong 1–2 câu). Nếu bài gốc có ít thông tin thì không được bịa thêm —
+      chỉ viết những gì bài gốc xác nhận. Không lặp lại cùng một thông tin bằng các cách diễn đạt khác.
+
+  - name: xu_ly_bai_goc_dung_ngon_ngu_pr
+    enabled: true
+    order: 5
+    instruction: >
+      Khi bài gốc là thông cáo báo chí hoặc bài có ngôn ngữ PR, chủ động trung tính hóa
+      trước khi viết. Các bước xử lý: (1) tách thông tin thực chất (giá, tính năng, thông số,
+      ngày ra mắt) khỏi lời ca ngợi; (2) loại bỏ các câu trích dẫn CEO/giám đốc mang tính
+      quảng bá thuần túy, giữ trích dẫn nếu có thông tin mới; (3) viết lại bằng ngôn ngữ
+      trung tính dựa trên thông tin thực chất còn lại. Nếu sau khi loại bỏ PR không còn nội
+      dung có giá trị tin tức thì ghi nhận để báo cáo — không tạo ra bản tin giả từ bài rỗng.
+
+  - name: khong_them_thong_tin_ngoai_bai_goc
+    enabled: true
+    order: 6
+    instruction: >
+      Chỉ sử dụng thông tin có trong bài gốc. Không thêm số liệu, ngày tháng, giá cả, thông số
+      kỹ thuật không có trong bài gốc dù là ước tính hợp lý. Không so sánh với mẫu xe khác
+      nếu bài gốc không đề cập. Không bình luận về xu hướng thị trường nếu bài gốc không đề cập.
+      Không suy diễn ý kiến của nhà sản xuất hoặc chuyên gia ngoài những gì được trích dẫn trực tiếp.
+
+  - name: khong_bien_tap_bai_off_topic
+    enabled: true
+    order: 7
+    instruction: >
+      Nếu bài gốc bị xác định không đúng chủ đề phương tiện giao thông thì không được cố
+      biên tập, tóm tắt, hay viết lại dưới bất kỳ hình thức nào. Bài đó phải bị chặn
+      ở bước content filter. Tuyệt đối không tạo ra nội dung giải thích lý do từ chối
+      hoặc thay thế bằng thông tin tổng quát về xe.

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ page_title or "LiveInfo - Giao diện quản trị" }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <style>
+      #htmx-loading-bar {
+        position: fixed; top: 0; left: 0; right: 0; height: 2px;
+        background: #111827; z-index: 9999;
+        transform: scaleX(0); transform-origin: left;
+        transition: transform 0.2s ease;
+      }
+      #htmx-loading-bar.htmx-request { transform: scaleX(0.7); animation: loading-grow 2s ease forwards; }
+      @keyframes loading-grow { from { transform: scaleX(0.7); } to { transform: scaleX(0.95); } }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gray-50 text-gray-900">
+    <div id="htmx-loading-bar"></div>
+    <div class="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside class="border-b border-gray-200 bg-white lg:min-h-screen lg:border-b-0 lg:border-r">
+        <div class="border-b border-gray-200 px-4 py-4">
+          <div class="text-lg font-semibold tracking-tight">LiveInfo</div>
+          <div class="text-sm text-gray-500">Control Plane doanh nghiệp</div>
+        </div>
+        <nav class="space-y-1 p-3">
+          {% for item in nav_items %}
+          <a
+            href="{{ item.href }}"
+            class="block rounded-md px-3 py-2 text-sm font-medium transition {% if item.active %}bg-gray-900 text-white{% elif item.href == '#' %}cursor-default text-gray-400{% else %}text-gray-700 hover:bg-gray-100{% endif %}"
+            {% if item.href == '#' %}aria-disabled="true"{% endif %}
+          >
+            {{ item.label }}
+          </a>
+          {% endfor %}
+        </nav>
+      </aside>
+      <main class="space-y-6 p-4 lg:p-6">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script>
+      document.body.addEventListener("htmx:beforeRequest", () => {
+        const bar = document.getElementById("htmx-loading-bar");
+        if (bar) bar.classList.add("htmx-request");
+      });
+      document.body.addEventListener("htmx:afterRequest", () => {
+        const bar = document.getElementById("htmx-loading-bar");
+        if (!bar) return;
+        bar.style.transform = "scaleX(1)";
+        bar.style.transition = "transform 0.1s ease";
+        setTimeout(() => {
+          bar.classList.remove("htmx-request");
+          bar.style.transform = "";
+          bar.style.transition = "";
+        }, 150);
+      });
+    </script>
+  </body>
+</html>

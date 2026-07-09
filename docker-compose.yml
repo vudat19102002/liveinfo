@@ -1,0 +1,143 @@
+x-liveinfo-db-env: &liveinfo_db_env
+  DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/liveinfo
+  DATABASE_URL_DIRECT: postgresql+asyncpg://postgres:postgres@postgres:5432/liveinfo
+  DATABASE_URL_PGBOUNCER: postgresql+asyncpg://postgres:postgres@pgbouncer:5432/liveinfo
+  DATABASE_USE_PGBOUNCER: "true"
+  DATABASE_POOL_PRE_PING: "true"
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/0
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: liveinfo-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-liveinfo}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-liveinfo}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: liveinfo-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    container_name: liveinfo-pgbouncer
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/liveinfo
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 300
+      DEFAULT_POOL_SIZE: 20
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "6432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -p 5432 -U postgres -d liveinfo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: liveinfo-app
+    env_file:
+      - .env
+    environment: *liveinfo_db_env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+      - cms_output:/app/output/xml
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: liveinfo-celery-worker
+    env_file:
+      - .env
+    environment: *liveinfo_db_env
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+      - cms_output:/app/output/xml
+    command: celery -A src.core.celery_app.celery_app worker --loglevel=info
+
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: liveinfo-celery-beat
+    env_file:
+      - .env
+    environment: *liveinfo_db_env
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+      - cms_output:/app/output/xml
+    command: celery -A src.core.celery_app.celery_app beat --loglevel=info
+
+  telegram-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: liveinfo-telegram-bot
+    env_file:
+      - .env
+    environment: *liveinfo_db_env
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+      - cms_output:/app/output/xml
+    command: python -m src.bots.bot
+
+volumes:
+  postgres_data:
+  cms_output:

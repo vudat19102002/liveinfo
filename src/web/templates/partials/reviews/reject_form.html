@@ -1,0 +1,27 @@
+<div id="reject-error-{{ article.id }}"></div>
+<form
+  class="flex flex-wrap items-center gap-2"
+  hx-post="/ui/partials/reviews/{{ article.id }}/reject"
+  hx-target="#reject-error-{{ article.id }}"
+  hx-swap="innerHTML"
+>
+  <input
+    type="text"
+    name="reason"
+    required
+    placeholder="Nhập lý do loại..."
+    class="min-w-[220px] flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none ring-0 focus:border-red-400"
+  />
+  <button type="submit" class="rounded-md bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800">
+    Xác nhận Loại
+  </button>
+  <button
+    type="button"
+    class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+    hx-get="/ui/partials/reviews/{{ article.id }}/reject-actions"
+    hx-target="#review-actions-{{ article.id }}"
+    hx-swap="innerHTML"
+  >
+    Hủy
+  </button>
+</form>

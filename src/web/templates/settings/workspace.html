@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6 max-w-4xl">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">Hệ thống</p>
+      <h1 class="text-2xl font-semibold tracking-tight text-gray-950">Cài đặt</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        Cấu hình tham số AI, pipeline và thông báo. Thay đổi có hiệu lực từ lần chạy tiếp theo.
+        API Keys được quản lý trực tiếp trong file <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">.env</code>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Banner worker restart hint -->
+  <div class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+    <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.293 4.293a1 1 0 011.414 0l7 7a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7a1 1 0 010-1.414l7-7z"/></svg>
+    <span>Sau khi lưu, Celery Worker cần được khởi động lại để áp dụng thay đổi pipeline và AI model.</span>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="border-b border-gray-200">
+    <nav class="-mb-px flex gap-6 text-sm font-medium">
+      {% for cat_key, cat_label in category_labels.items() %}
+      <a href="#section-{{ cat_key }}"
+         class="border-b-2 pb-3 transition
+                {% if loop.first %}border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:text-gray-700{% endif %}">
+        {{ cat_label }}
+      </a>
+      {% endfor %}
+      <a href="#section-api-keys" class="border-b-2 border-transparent pb-3 text-gray-500 hover:text-gray-700 transition">
+        API Keys
+      </a>
+      <a href="#section-cost-rates" class="border-b-2 border-transparent pb-3 text-gray-500 hover:text-gray-700 transition">
+        Cost Rates
+      </a>
+      <a href="#section-audit" class="border-b-2 border-transparent pb-3 text-gray-500 hover:text-gray-700 transition">
+        Audit Log
+      </a>
+    </nav>
+  </div>
+
+  <!-- Settings Sections -->
+  {% for cat_key, items in settings_by_category.items() %}
+  <section id="section-{{ cat_key }}" class="scroll-mt-4">
+    <div class="mb-3">
+      <h2 class="text-base font-semibold text-gray-900">{{ category_labels.get(cat_key, cat_key) }}</h2>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <table class="w-full text-sm">
+        <colgroup>
+          <col class="w-64"/>
+          <col/>
+          <col class="w-40"/>
+          <col class="w-24"/>
+        </colgroup>
+        <thead>
+          <tr class="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-4 py-2 text-left">Tham số</th>
+            <th class="px-4 py-2 text-left">Giá trị hiện tại</th>
+            <th class="px-4 py-2 text-left">Nguồn / Cập nhật</th>
+            <th class="px-4 py-2 text-left"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100" id="settings-table-{{ cat_key }}">
+          {% for item in items %}
+          {% include "partials/settings/row.html" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+
+  <!-- API Keys Section (read-only) -->
+  <section id="section-api-keys" class="scroll-mt-4">
+    <div class="mb-3">
+      <h2 class="text-base font-semibold text-gray-900">API Keys</h2>
+      <p class="text-xs text-gray-500 mt-0.5">Chỉ hiển thị trạng thái. Sửa trực tiếp trong file <code class="bg-gray-100 px-1 rounded">.env</code> rồi restart container.</p>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
+      {% for key_info in api_keys %}
+      <div class="flex items-center justify-between px-4 py-3">
+        <div>
+          <p class="text-sm font-medium text-gray-900">{{ key_info.label }}</p>
+          <p class="text-xs text-gray-400 font-mono mt-0.5">{{ key_info.env_var }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-sm text-gray-600">{{ key_info.masked }}</span>
+          {% if key_info.is_set %}
+          <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
+            <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span> Đã cấu hình
+          </span>
+          {% else %}
+          <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+            <span class="h-1.5 w-1.5 rounded-full bg-red-400"></span> Chưa cấu hình
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Cost Rates Section (read-only) -->
+  <section id="section-cost-rates" class="scroll-mt-4">
+    <div class="mb-3">
+      <h2 class="text-base font-semibold text-gray-900">Cost Rates</h2>
+      <p class="text-xs text-gray-500 mt-0.5">Giá tiền AI lấy từ <code class="bg-gray-100 px-1 rounded">AI_COST_RATES_JSON</code> trong .env. Đơn vị: USD/1 triệu token.</p>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-4 py-2 text-left">Provider</th>
+            <th class="px-4 py-2 text-left">Model</th>
+            <th class="px-4 py-2 text-right">Input ($/1M)</th>
+            <th class="px-4 py-2 text-right">Output ($/1M)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for rate in cost_rates %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-2 font-medium capitalize text-gray-700">{{ rate.provider }}</td>
+            <td class="px-4 py-2 font-mono text-xs text-gray-600">{{ rate.model }}</td>
+            <td class="px-4 py-2 text-right text-gray-900">${{ rate.input_per_million }}</td>
+            <td class="px-4 py-2 text-right text-gray-900">${{ rate.output_per_million }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="px-4 py-4 text-center text-sm text-gray-400">Chưa cấu hình cost rates.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Audit Log Section -->
+  <section id="section-audit" class="scroll-mt-4">
+    <div class="mb-3 flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-semibold text-gray-900">Audit Log</h2>
+        <p class="text-xs text-gray-500 mt-0.5">50 thay đổi gần nhất.</p>
+      </div>
+      <button
+        hx-get="/ui/settings/partials/audit"
+        hx-target="#audit-log-region"
+        hx-swap="innerHTML"
+        class="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm hover:bg-gray-50 transition">
+        Làm mới
+      </button>
+    </div>
+    <div id="audit-log-region"
+         hx-get="/ui/settings/partials/audit"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+      <div class="text-sm text-gray-400 animate-pulse py-4">Đang tải audit log...</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Edit Modal -->
+<div id="settings-modal-overlay"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40"
+     onclick="if(event.target===this)closeSettingsModal()">
+  <div class="w-full max-w-md rounded-xl bg-white shadow-xl p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-semibold text-gray-900" id="modal-title">Chỉnh sửa cài đặt</h3>
+      <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-600 transition">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="text-xs text-gray-500" id="modal-description"></p>
+    <div>
+      <label class="block text-xs font-medium text-gray-700 mb-1" id="modal-label">Giá trị</label>
+      <input id="modal-input" type="text"
+             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 font-mono"/>
+      <p class="mt-1 text-xs text-red-600 hidden" id="modal-error"></p>
+    </div>
+    <div class="flex gap-2 justify-end pt-2">
+      <button onclick="closeSettingsModal()"
+              class="rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition">
+        Hủy
+      </button>
+      <button id="modal-apply-btn" onclick="applySettingChange()"
+              class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 transition">
+        Apply
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let _currentKey = null;
+let _currentRowId = null;
+
+function openSettingsModal(key, label, description, currentValue, rowId) {
+  _currentKey = key;
+  _currentRowId = rowId;
+  document.getElementById('modal-title').textContent = 'Chỉnh sửa: ' + label;
+  document.getElementById('modal-description').textContent = description || '';
+  document.getElementById('modal-label').textContent = label;
+  document.getElementById('modal-input').value = currentValue;
+  document.getElementById('modal-error').classList.add('hidden');
+  document.getElementById('modal-error').textContent = '';
+  const overlay = document.getElementById('settings-modal-overlay');
+  overlay.classList.remove('hidden');
+  overlay.classList.add('flex');
+  setTimeout(() => document.getElementById('modal-input').focus(), 50);
+}
+
+function closeSettingsModal() {
+  const overlay = document.getElementById('settings-modal-overlay');
+  overlay.classList.add('hidden');
+  overlay.classList.remove('flex');
+  _currentKey = null;
+  _currentRowId = null;
+}
+
+async function applySettingChange() {
+  const value = document.getElementById('modal-input').value.trim();
+  const errorEl = document.getElementById('modal-error');
+  const btn = document.getElementById('modal-apply-btn');
+  errorEl.classList.add('hidden');
+  btn.disabled = true;
+  btn.textContent = 'Đang lưu...';
+
+  try {
+    const resp = await fetch('/settings/' + _currentKey, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({value})
+    });
+    if (!resp.ok) {
+      const data = await resp.json().catch(() => ({}));
+      throw new Error(data.detail || 'Lỗi không xác định');
+    }
+    const data = await resp.json();
+    // Update row in place via HTMX swap
+    const row = document.getElementById(_currentRowId);
+    if (row) {
+      htmx.ajax('GET', '/ui/settings/partials/row/' + _currentKey, {target: '#' + _currentRowId, swap: 'outerHTML'});
+    }
+    closeSettingsModal();
+  } catch(err) {
+    errorEl.textContent = err.message;
+    errorEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Apply';
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSettingsModal();
+  if (e.key === 'Enter' && _currentKey) applySettingChange();
+});
+</script>
+{% endblock %}

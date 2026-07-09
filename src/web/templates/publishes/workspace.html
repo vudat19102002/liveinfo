@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="space-y-2">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-gray-950">Không gian xuất bản</h1>
+      <p class="mt-1 max-w-3xl text-sm text-gray-600">
+        Kích hoạt xuất bản XML cho các bài đã duyệt, được nhóm theo Field để người vận hành chạy đúng hàng đợi mong muốn.
+      </p>
+    </div>
+    <div class="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs font-medium text-green-800 shadow-sm">
+      {{ total_articles }} bài chờ xuất bản
+    </div>
+  </div>
+</section>
+
+<div id="publishes-feedback-region">
+  {% include "partials/publishes/feedback.html" with context %}
+</div>
+
+{% include "partials/publishes/groups_section.html" %}
+{% endblock %}

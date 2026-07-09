@@ -1,0 +1,34 @@
+{
+  "servers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/rolex1509/My_Projects/LiveInfo_MobiFone/dichvu_liveInfo"
+      ]
+    },
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${input:liveinfo-postgres-url}"
+      ]
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "id": "liveinfo-postgres-url",
+      "type": "promptString",
+      "description": "Postgres URL for LiveInfo, e.g. postgresql://postgres:postgres@localhost:5432/liveinfo"
+    }
+  ]
+}

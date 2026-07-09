@@ -1,0 +1,134 @@
+<section class="publish-field-group rounded-2xl border border-gray-200 bg-white shadow-sm">
+  <form
+    hx-post="/ui/partials/publishes/{{ group.field_id }}/run"
+    hx-target="#publishes-groups-region"
+    hx-swap="outerHTML"
+    hx-indicator="#publish-indicator-{{ group.field_id }}"
+    hx-confirm="Bạn có chắc chắn muốn xuất bản các bài đã chọn?"
+  >
+  <header class="flex flex-col gap-4 border-b border-gray-200 px-5 py-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-lg font-semibold tracking-tight text-gray-950">{{ group.field_name }}</h2>
+        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-green-800">
+          {{ group.approved_count }} đã duyệt (Approved)
+        </span>
+      </div>
+      <p class="max-w-2xl text-sm text-gray-600">
+        Chọn một hoặc nhiều bài đã duyệt, cấu hình XML/Telegram rồi xác nhận publish cho field này.
+      </p>
+    </div>
+    <div class="flex flex-col items-stretch gap-2 lg:min-w-[220px]">
+      <button
+        type="submit"
+        class="inline-flex items-center justify-center gap-3 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700"
+      >
+        <span id="publish-indicator-{{ group.field_id }}" class="htmx-indicator inline-flex items-center gap-2">
+          <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+            <path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="3" class="opacity-90"></path>
+          </svg>
+          Đang xuất bản...
+        </span>
+        <span>Xuất bản các bài đã chọn</span>
+      </button>
+      <div class="text-right text-xs text-gray-500">Field ID: {{ group.field_id }}</div>
+    </div>
+  </header>
+
+  {% if group.error_message %}
+  <div class="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-800">
+    {{ group.error_message }}
+  </div>
+  {% endif %}
+
+  <div class="grid gap-4 border-b border-gray-100 bg-gray-50 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section class="space-y-3">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Kênh publish</div>
+        <div class="mt-2 flex flex-wrap gap-3 text-sm text-gray-700">
+          <label class="inline-flex items-center gap-2">
+            <input type="checkbox" name="channels" value="xml" class="rounded border-gray-300 text-gray-900 focus:ring-gray-900" {% if 'xml' in group.form_state.channels %}checked{% endif %} />
+            <span>XML</span>
+          </label>
+          <label class="inline-flex items-center gap-2">
+            <input type="checkbox" name="channels" value="telegram" class="rounded border-gray-300 text-gray-900 focus:ring-gray-900" {% if 'telegram' in group.form_state.channels %}checked{% endif %} />
+            <span>Telegram</span>
+          </label>
+        </div>
+        <p class="mt-2 text-xs text-gray-500">
+          {% if group.telegram_chat_id %}
+          Telegram test group: {{ group.telegram_chat_id }}
+          {% else %}
+          Chưa cấu hình Telegram group test trong Setup.
+          {% endif %}
+        </p>
+      </div>
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Format Telegram</div>
+        <select name="telegram_format" class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm">
+          <option value="title_summary_link" {% if group.form_state.telegram_format == 'title_summary_link' %}selected{% endif %}>Tiêu đề + tóm tắt + link nguồn</option>
+          <option value="title_summary" {% if group.form_state.telegram_format == 'title_summary' %}selected{% endif %}>Tiêu đề + tóm tắt</option>
+          <option value="title_content" {% if group.form_state.telegram_format == 'title_content' %}selected{% endif %}>Tiêu đề + nội dung biên tập</option>
+        </select>
+      </div>
+    </section>
+    <section class="space-y-3">
+      <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Định nghĩa format XML</div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="block text-sm text-gray-700">
+          <span class="mb-1 block font-medium">Root tag</span>
+          <input type="text" name="xml_root_tag" value="{{ group.form_state.xml_root_tag }}" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm" />
+        </label>
+        <label class="block text-sm text-gray-700">
+          <span class="mb-1 block font-medium">Article tag</span>
+          <input type="text" name="xml_article_tag" value="{{ group.form_state.xml_article_tag }}" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm" />
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-3 text-sm text-gray-700">
+        <label class="inline-flex items-center gap-2">
+          <input type="checkbox" name="xml_include_summary" value="true" class="rounded border-gray-300 text-gray-900 focus:ring-gray-900" {% if group.form_state.xml_include_summary %}checked{% endif %} />
+          <span>Đưa Summary vào XML</span>
+        </label>
+        <label class="inline-flex items-center gap-2">
+          <input type="checkbox" name="xml_include_content" value="true" class="rounded border-gray-300 text-gray-900 focus:ring-gray-900" {% if group.form_state.xml_include_content %}checked{% endif %} />
+          <span>Đưa Content vào XML</span>
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <div class="divide-y divide-gray-100">
+    {% for article in group.articles %}
+      <article class="grid gap-4 px-5 py-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div class="space-y-3">
+          <div>
+            <label class="mb-3 inline-flex items-center gap-2 text-sm font-medium text-gray-700">
+              <input type="checkbox" name="article_ids" value="{{ article.id }}" class="rounded border-gray-300 text-gray-900 focus:ring-gray-900" {% if article.id in group.form_state.selected_article_ids or not group.form_state.selected_article_ids %}checked{% endif %} />
+              <span>Chọn bài này để publish</span>
+            </label>
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tiêu đề</div>
+            <h3 class="mt-1 text-base font-semibold text-gray-950">{{ article.title }}</h3>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tóm tắt AI</div>
+            <p class="mt-1 text-sm leading-6 text-gray-700 whitespace-pre-line">{{ article.summary }}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-gray-500">
+            <span class="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-700">Bài #{{ article.id }}</span>
+            {% if article.approved_at %}
+            <span>Đã duyệt: {{ article.approved_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Nội dung biên tập</div>
+          <div class="mt-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-700 whitespace-pre-line">
+            {{ article.edited_content }}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  </form>
+</section>

@@ -1,0 +1,14 @@
+<div id="publishes-feedback-region"{% if oob_swap %} hx-swap-oob="{{ oob_swap }}"{% endif %}>
+  {% if message %}
+  <div class="rounded-xl border px-4 py-3 text-sm shadow-sm {% if variant == 'error' %}border-red-200 bg-red-50 text-red-900{% else %}border-green-200 bg-green-50 text-green-900{% endif %}">
+    <div class="font-semibold">{{ message }}</div>
+    {% if field_id %}
+    <div class="mt-1 text-xs {% if variant == 'error' %}text-red-800{% else %}text-green-800{% endif %}">
+      Field {{ field_id }} - đã xuất bản {{ published or 0 }}, file {{ files or 0 }}, thất bại {{ failed or 0 }}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="h-0"></div>
+  {% endif %}
+</div>

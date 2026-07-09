@@ -1,0 +1,16 @@
+<article id="priority-rule-{{ rule.id }}" class="rounded-lg border border-gray-200 bg-gray-50 p-4" {% if oob_swap %}hx-swap-oob="{{ oob_swap }}"{% endif %}>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <h3 class="text-base font-semibold text-gray-950">{{ rule.name }}</h3>
+        {% if rule.enabled %}<span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800">Bật</span>{% else %}<span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-800">Đã tắt</span>{% endif %}
+      </div>
+      <p class="mt-2 text-sm leading-6 text-gray-700">{{ rule.instruction }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">Thứ tự {{ rule.order }}</span>
+      <button class="rounded-md border border-yellow-200 bg-yellow-100 px-3 py-2 text-sm font-medium text-yellow-800 transition hover:bg-yellow-200" hx-get="/ui/partials/fields/{{ field_id }}/policy/priority-rules/{{ rule.id }}/edit" hx-target="#priority-rule-{{ rule.id }}" hx-swap="outerHTML">Sửa</button>
+      <button class="rounded-md border border-red-200 bg-red-100 px-3 py-2 text-sm font-medium text-red-800 transition hover:bg-red-200" hx-delete="/ui/partials/fields/{{ field_id }}/policy/priority-rules/{{ rule.id }}" hx-target="#priority-rule-{{ rule.id }}" hx-swap="delete">Xóa</button>
+    </div>
+  </div>
+</article>

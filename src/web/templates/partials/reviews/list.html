@@ -1,0 +1,11 @@
+<div id="review-queue-list" class="space-y-4">
+  {% if items %}
+    {% for article in items %}
+      {% include "partials/reviews/article_card.html" %}
+    {% endfor %}
+  {% else %}
+    <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center text-sm text-gray-500">
+      Hiện không có bài viết nào chờ duyệt.
+    </div>
+  {% endif %}
+</div>

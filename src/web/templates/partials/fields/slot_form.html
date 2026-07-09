@@ -1,0 +1,84 @@
+<div id="field-slot-form-region" class="mt-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4">
+  <div class="flex items-center justify-between gap-3">
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-600">Thêm Mốc lịch</h3>
+    <button
+      class="text-sm font-medium text-gray-500 hover:text-gray-800"
+      hx-get="/ui/partials/fields/{{ field_id }}/slot-form/empty"
+      hx-target="#field-slot-form-region"
+      hx-swap="outerHTML"
+    >
+      Hủy
+    </button>
+  </div>
+
+  {% if errors %}
+  <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+    <ul class="space-y-1">
+      {% for error in errors %}
+      <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form class="mt-4 grid gap-3 lg:grid-cols-2" hx-post="/ui/partials/fields/{{ field_id }}/slots" hx-target="#field-slot-form-region" hx-swap="outerHTML">
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Tên mốc lịch</span>
+      <input type="text" name="slot_name" value="{{ values.slot_name or '' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Giờ deadline</span>
+      <input type="time" step="1" name="deadline_time" value="{{ values.deadline_time or '08:00:00' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Múi giờ</span>
+      <input type="text" name="timezone" value="{{ values.timezone or 'Asia/Ho_Chi_Minh' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Đích giao hàng</span>
+      <input type="text" name="delivery_target" value="{{ values.delivery_target or 'sms_xml_feed' }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" required />
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Kích hoạt</span>
+      <select name="is_active" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+        <option value="true" {% if (values.is_active or 'true') == 'true' %}selected{% endif %}>Có</option>
+        <option value="false" {% if values.is_active == 'false' %}selected{% endif %}>Không</option>
+      </select>
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Yêu cầu duyệt thủ công</span>
+      <select name="requires_manual_review" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+        <option value="true" {% if (values.requires_manual_review or 'true') == 'true' %}selected{% endif %}>Có</option>
+        <option value="false" {% if values.requires_manual_review == 'false' %}selected{% endif %}>Không</option>
+      </select>
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Cửa sổ thu thập (giờ)</span>
+      <input type="number" name="collection_window_hours" value="{{ values.collection_window_hours or 24 }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Cắt trước deadline (phút)</span>
+      <input type="number" name="collection_cutoff_minutes_before_deadline" value="{{ values.collection_cutoff_minutes_before_deadline or 60 }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="mb-1 block font-medium">Khoảng nhìn khử trùng lặp (giờ)</span>
+      <input type="number" name="dedup_lookback_hours" value="{{ values.dedup_lookback_hours or 24 }}" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" />
+    </label>
+    <label class="block text-sm text-gray-700 lg:col-span-2">
+      <span class="mb-1 block font-medium">Ghi chú</span>
+      <textarea name="notes" rows="3" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">{{ values.notes or '' }}</textarea>
+    </label>
+    <div class="lg:col-span-2 flex items-center gap-3 pt-1">
+      <button class="rounded-md border border-gray-900 bg-gray-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-black">Lưu mốc lịch</button>
+      <button
+        type="button"
+        class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
+        hx-get="/ui/partials/fields/{{ field_id }}/slot-form/empty"
+        hx-target="#field-slot-form-region"
+        hx-swap="outerHTML"
+      >
+        Hủy
+      </button>
+    </div>
+  </form>
+</div>

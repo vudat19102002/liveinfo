@@ -1,0 +1,139 @@
+<div
+  id="technical-live-region"
+  hx-get="/ui/partials/technical/summary?failure_days={{ failure_window_days }}&source_days={{ source_window_days }}"
+  hx-trigger="every 60s"
+  hx-target="this"
+  hx-swap="outerHTML"
+  class="space-y-6"
+>
+<p class="text-xs text-gray-400">Cập nhật lúc: {{ last_updated_at }}</p>
+
+<section class="grid gap-4 md:grid-cols-3">
+  <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tổng lỗi xử lý</div>
+    <div class="mt-2 text-3xl font-semibold tracking-tight text-gray-950">{{ total_processing_failures }}</div>
+  </div>
+  <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Có thể retry</div>
+    <div class="mt-2 text-3xl font-semibold tracking-tight text-amber-700">{{ total_retryable_failures }}</div>
+  </div>
+  <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Cần xử lý cấu hình</div>
+    <div class="mt-2 text-3xl font-semibold tracking-tight text-red-700">{{ total_non_retryable_failures }}</div>
+  </div>
+</section>
+
+<section class="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
+  <article class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="mb-3">
+      <h2 class="text-base font-semibold text-gray-950">Nguyên nhân kỹ thuật theo mã lỗi</h2>
+      <p class="mt-1 text-sm text-gray-500">Tổng hợp theo mã lỗi và stage trong {{ failure_window_days }} ngày gần nhất.</p>
+    </div>
+    {% if failure_causes %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200 text-sm">
+        <thead class="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <tr>
+            <th class="px-3 py-2">Mã lỗi</th>
+            <th class="px-3 py-2">Stage</th>
+            <th class="px-3 py-2">Tổng</th>
+            <th class="px-3 py-2">Retry</th>
+            <th class="px-3 py-2">Không retry</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 bg-white text-gray-700">
+          {% for row in failure_causes %}
+          <tr>
+            <td class="px-3 py-2 font-semibold text-gray-900">{{ row.failure_code }}</td>
+            <td class="px-3 py-2">{{ row.failure_stage_label }}</td>
+            <td class="px-3 py-2">{{ row.total_count }}</td>
+            <td class="px-3 py-2 text-amber-700">{{ row.retryable_count }}</td>
+            <td class="px-3 py-2 text-red-700">{{ row.non_retryable_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center text-sm text-gray-500">
+      Không có lỗi kỹ thuật trong cửa sổ theo dõi.
+    </div>
+    {% endif %}
+  </article>
+
+  <article class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div class="mb-3">
+      <h2 class="text-base font-semibold text-gray-950">Lỗi đang treo (processing)</h2>
+      <p class="mt-1 text-sm text-gray-500">Danh sách bài đang dừng theo fail-closed, cần xử lý đúng nguyên nhân rồi mới chạy lại.</p>
+    </div>
+    {% if recent_failures %}
+    <div class="space-y-3">
+      {% for item in recent_failures %}
+      <article class="rounded-lg border border-gray-200 bg-gray-50 p-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ item.field_name }}</div>
+            <h3 class="mt-1 text-sm font-semibold text-gray-950">{{ item.article_title }}</h3>
+          </div>
+          <span class="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">{{ item.failure_stage_label }}</span>
+        </div>
+        <p class="mt-2 text-sm text-gray-700">{{ item.failure_message }}</p>
+        <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+          <span>Code: {{ item.failure_code }}</span>
+          {% if item.failed_at %}<span>Failed at: {{ item.failed_at }}</span>{% endif %}
+          <span>Processed #{{ item.processed_article_id }}</span>
+          <a href="/ui/fields/{{ item.field_id }}/setup" class="ml-auto font-medium text-gray-700 hover:text-gray-900 hover:underline">
+            Xem cấu hình Field →
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center text-sm text-gray-500">
+      Hiện không có bài nào đang treo do lỗi kỹ thuật.
+    </div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+  <div class="mb-3">
+    <h2 class="text-base font-semibold text-gray-950">Chất lượng nguồn theo ngày</h2>
+    <p class="mt-1 text-sm text-gray-500">Theo dõi độ đầy đủ dữ liệu nguồn, tỷ lệ fetch thành công, lỗi precheck đầu vào và lỗi validate output AI.</p>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200 text-sm">
+      <thead class="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <tr>
+          <th class="px-3 py-2">Ngày (UTC)</th>
+          <th class="px-3 py-2">Raw thu thập</th>
+          <th class="px-3 py-2">Fetch OK</th>
+          <th class="px-3 py-2">Fetch fail</th>
+          <th class="px-3 py-2">Normalize OK</th>
+          <th class="px-3 py-2">Input precheck fail</th>
+          <th class="px-3 py-2">Output validate fail</th>
+          <th class="px-3 py-2">Tỷ lệ fetch</th>
+          <th class="px-3 py-2">Tỷ lệ normalize</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100 bg-white text-gray-700">
+        {% for row in source_quality_by_day %}
+        <tr>
+          <td class="px-3 py-2 font-medium text-gray-900">{{ row.day }}</td>
+          <td class="px-3 py-2">{{ row.collected_total }}</td>
+          <td class="px-3 py-2 text-green-700">{{ row.fetch_ok }}</td>
+          <td class="px-3 py-2 {% if row.fetch_failed %}text-red-700{% endif %}">{{ row.fetch_failed }}</td>
+          <td class="px-3 py-2">{{ row.normalized_ok }}</td>
+          <td class="px-3 py-2 {% if row.input_precheck_failures %}text-red-700{% endif %}">{{ row.input_precheck_failures }}</td>
+          <td class="px-3 py-2 {% if row.output_validation_failures %}text-red-700{% endif %}">{{ row.output_validation_failures }}</td>
+          <td class="px-3 py-2">{{ row.fetch_success_rate }}%</td>
+          <td class="px-3 py-2">{{ row.normalize_success_rate }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div>{# /technical-live-region #}

@@ -1,0 +1,29 @@
+<div class="flex flex-wrap items-center gap-2">
+  <button
+    type="button"
+    class="rounded-md bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700"
+    hx-post="/ui/partials/reviews/{{ article.id }}/approve"
+    hx-target="closest .article-card"
+    hx-swap="delete"
+  >
+    Duyệt
+  </button>
+  <button
+    type="button"
+    class="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
+    hx-get="/ui/partials/reviews/{{ article.id }}/reject-form"
+    hx-target="#review-actions-{{ article.id }}"
+    hx-swap="innerHTML"
+  >
+    Từ chối
+  </button>
+  <button
+    type="button"
+    class="rounded-md bg-yellow-500 px-3 py-2 text-sm font-medium text-gray-950 hover:bg-yellow-400"
+    hx-get="/ui/partials/reviews/{{ article.id }}/edit-drawer"
+    hx-target="#review-edit-drawer"
+    hx-swap="outerHTML"
+  >
+    Sửa
+  </button>
+</div>

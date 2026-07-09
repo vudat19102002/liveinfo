@@ -1,0 +1,21 @@
+<section id="policy-editorial-rules-section" class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm" {% if oob_swap %}hx-swap-oob="{{ oob_swap }}"{% endif %}>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-base font-semibold text-gray-950">Editorial Rules</h2>
+      <p class="mt-1 text-sm text-gray-500">Định hình phong cách viết cuối cùng và giọng biên tập của Claude cho Field này.</p>
+    </div>
+    <button class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 transition hover:bg-gray-100" hx-get="/ui/partials/fields/{{ field_id }}/policy/editorial-rules/new" hx-target="#policy-editorial-rule-form-region" hx-swap="outerHTML">+ Thêm Rule</button>
+  </div>
+  <div class="space-y-3">
+    {% if editorial_rules %}
+      {% for rule in editorial_rules %}
+        {% include "partials/policy/editorial_rule_row.html" %}
+      {% endfor %}
+    {% else %}
+    <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
+      Chưa có quy tắc nào. Hãy bấm "+ Thêm Rule" để bắt đầu.
+    </div>
+    {% endif %}
+  </div>
+  {% include "partials/policy/editorial_rule_form_empty.html" %}
+</section>
